@@ -1,6 +1,6 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 
-import { isCorrect } from '../../quiz.utils';
+import { isAnswerCorrect } from '../../quiz.utils';
 
 @Component({
   selector: 'app-text-answer',
@@ -9,21 +9,19 @@ import { isCorrect } from '../../quiz.utils';
   styleUrl: './text-answer.scss',
 })
 export class TextAnswerComponent {
+  readonly questionKey = input.required<number>();
   readonly expected = input.required<string>();
-  readonly answered = output<{ given: string; correct: boolean }>();
+  readonly answered = output<string>();
 
-  readonly value = linkedSignal<string, string>({
-    source: this.expected,
+  readonly value = linkedSignal<number, string>({
+    source: this.questionKey,
     computation: () => '',
   });
-  readonly submitted = linkedSignal<string, boolean>({
-    source: this.expected,
+  readonly submitted = linkedSignal<number, boolean>({
+    source: this.questionKey,
     computation: () => false,
   });
-  readonly correct = linkedSignal<string, boolean>({
-    source: this.expected,
-    computation: () => false,
-  });
+  readonly correct = computed(() => isAnswerCorrect(this.value(), this.expected()));
 
   update(v: string): void {
     if (!this.submitted()) this.value.set(v);
@@ -31,10 +29,9 @@ export class TextAnswerComponent {
 
   submit(): void {
     if (this.submitted()) return;
-    const given = this.value();
-    const ok = isCorrect(given, this.expected());
+    const given = this.value().trim();
+    if (!given) return;
     this.submitted.set(true);
-    this.correct.set(ok);
-    this.answered.emit({ given, correct: ok });
+    this.answered.emit(given);
   }
 }

@@ -1,15 +1,15 @@
 <ul class="choices">
-  @for (choice of choices(); track choice.id) {
+  @for (view of views(); track view.flag.id) {
     <li>
       <button
         type="button"
         [disabled]="!!selected()"
-        [class.selected]="isSelected(choice)"
-        [class.correct]="!!selected() && isCorrect(choice)"
-        [class.incorrect]="isSelected(choice) && !isCorrect(choice)"
-        (click)="pick(choice)"
+        [class.selected]="view.selected"
+        [class.correct]="view.correct"
+        [class.incorrect]="view.incorrect"
+        (click)="pick(view.flag)"
       >
-        {{ choice.country }}
+        {{ view.flag.country }}
       </button>
     </li>
   }

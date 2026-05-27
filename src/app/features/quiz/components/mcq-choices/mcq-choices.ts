@@ -1,6 +1,13 @@
-import { Component, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, input, linkedSignal, output } from '@angular/core';
 
 import { Flag } from '../../../../core/models/flag.model';
+
+interface ChoiceView {
+  flag: Flag;
+  selected: boolean;
+  correct: boolean;
+  incorrect: boolean;
+}
 
 @Component({
   selector: 'app-mcq-choices',
@@ -11,24 +18,29 @@ import { Flag } from '../../../../core/models/flag.model';
 export class McqChoicesComponent {
   readonly choices = input.required<Flag[]>();
   readonly answer = input.required<Flag>();
-  readonly answered = output<{ given: string; correct: boolean }>();
+  readonly answered = output<string>();
 
-  readonly selected = linkedSignal<Flag, Flag | null>({
-    source: this.answer,
+  private readonly answerKey = computed(() => this.answer().id);
+  readonly selected = linkedSignal<number, Flag | null>({
+    source: this.answerKey,
     computation: () => null,
   });
 
-  isSelected(choice: Flag): boolean {
-    return this.selected()?.id === choice.id;
-  }
-
-  isCorrect(choice: Flag): boolean {
-    return choice.id === this.answer().id;
-  }
+  readonly views = computed<ChoiceView[]>(() => {
+    const picked = this.selected();
+    const answerId = this.answer().id;
+    const revealed = picked !== null;
+    return this.choices().map((flag) => ({
+      flag,
+      selected: picked?.id === flag.id,
+      correct: revealed && flag.id === answerId,
+      incorrect: picked?.id === flag.id && flag.id !== answerId,
+    }));
+  });
 
   pick(choice: Flag): void {
     if (this.selected()) return;
     this.selected.set(choice);
-    this.answered.emit({ given: choice.country, correct: choice.id === this.answer().id });
+    this.answered.emit(choice.country);
   }
 }

@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { resultsFinishedGuard } from './features/quiz/results-finished.guard';
+
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
   {
@@ -12,6 +14,7 @@ export const routes: Routes = [
   },
   {
     path: 'results',
+    canMatch: [resultsFinishedGuard],
     loadComponent: () =>
       import('./features/results/results').then((m) => m.ResultsComponent),
   },

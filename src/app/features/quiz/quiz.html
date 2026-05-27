@@ -13,7 +13,11 @@
     @if (state.mode() === 'qcm') {
       <app-mcq-choices [choices]="choices()" [answer]="flag" (answered)="onAnswered($event)" />
     } @else {
-      <app-text-answer [expected]="flag.country" (answered)="onAnswered($event)" />
+      <app-text-answer
+        [questionKey]="flag.id"
+        [expected]="flag.country"
+        (answered)="onAnswered($event)"
+      />
     }
 
     @if (answered()) {

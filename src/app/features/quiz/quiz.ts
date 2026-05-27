@@ -1,9 +1,15 @@
-import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 
 import { FlagsApiService } from '../../core/services/flags-api.service';
-import { Flag } from '../../core/models/flag.model';
-import { QuizMode, QuizStateService } from './quiz-state.service';
+import { QuizStateService } from './quiz-state.service';
+import {
+  MCQ_OPTIONS_COUNT,
+  QuizMode,
+  parseQuestionCount,
+  parseQuizMode,
+} from './quiz.config';
 import { FlagCardComponent } from './components/flag-card/flag-card';
 import { McqChoicesComponent } from './components/mcq-choices/mcq-choices';
 import { TextAnswerComponent } from './components/text-answer/text-answer';
@@ -18,63 +24,59 @@ import { buildChoices } from './quiz.utils';
 export class QuizComponent implements OnInit {
   private readonly api = inject(FlagsApiService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly state = inject(QuizStateService);
 
-  readonly mode = input<QuizMode>('qcm');
-  readonly count = input<number | string>(10);
+  readonly mode = input<QuizMode, unknown>('qcm', { transform: parseQuizMode });
+  readonly count = input<number, unknown>(10, { transform: parseQuestionCount });
 
-  readonly loading = signal(true);
+  readonly loading = signal(false);
   readonly error = signal<string | null>(null);
-  readonly choices = signal<Flag[]>([]);
-  readonly answered = signal(false);
 
+  readonly answered = this.state.currentAnswered;
+  readonly choices = computed(() => {
+    const current = this.state.currentFlag();
+    if (!current || this.state.mode() !== 'qcm') return [];
+    return buildChoices(this.state.pool(), current);
+  });
   readonly progress = computed(() => ({
-    current: Math.min(this.state.currentIndex() + 1, this.state.total()),
+    current: this.state.currentIndex() + 1,
     total: this.state.total(),
   }));
 
   ngOnInit(): void {
-    this.api.list().subscribe({
-      next: (flags) => {
-        if (flags.length < 4) {
-          this.error.set('Il faut au moins 4 drapeaux en base pour lancer un quiz.');
+    if (this.state.isStarted() && !this.state.isFinished()) return;
+
+    this.loading.set(true);
+    this.api
+      .list()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (flags) => {
+          if (flags.length < MCQ_OPTIONS_COUNT) {
+            this.error.set(
+              `Il faut au moins ${MCQ_OPTIONS_COUNT} drapeaux en base pour lancer un quiz.`,
+            );
+            this.loading.set(false);
+            return;
+          }
+          this.state.start(flags, this.count(), this.mode());
           this.loading.set(false);
-          return;
-        }
-        const n = Math.max(1, Math.floor(Number(this.count()) || 10));
-        this.state.start(flags, n, this.mode());
-        this.refreshChoices();
-        this.loading.set(false);
-      },
-      error: (err) => {
-        console.error(err);
-        this.error.set('Impossible de charger les drapeaux. L\'API est-elle démarrée ?');
-        this.loading.set(false);
-      },
-    });
+        },
+        error: (err) => {
+          console.error(err);
+          this.error.set("Impossible de charger les drapeaux. L'API est-elle démarrée ?");
+          this.loading.set(false);
+        },
+      });
   }
 
-  onAnswered(payload: { given: string; correct: boolean }): void {
-    this.answered.set(true);
-    this.state.submit(payload.given, payload.correct);
+  onAnswered(given: string): void {
+    this.state.submit(given);
   }
 
   next(): void {
-    this.state.advance();
-    if (this.state.isFinished()) {
-      this.router.navigate(['/results']);
-      return;
-    }
-    this.answered.set(false);
-    this.refreshChoices();
-  }
-
-  private refreshChoices(): void {
-    const current = this.state.currentFlag();
-    if (!current) {
-      this.choices.set([]);
-      return;
-    }
-    this.choices.set(buildChoices(this.state.pool(), current));
+    if (!this.state.isFinished()) this.state.advance();
+    if (this.state.isFinished()) this.router.navigate(['/results']);
   }
 }

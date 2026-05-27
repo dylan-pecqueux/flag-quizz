@@ -12,7 +12,7 @@
         [checked]="mode() === 'qcm'"
         (change)="selectMode('qcm')"
       />
-      QCM (4 choix)
+      QCM ({{ mcqOptionsCount }} choix)
     </label>
     <label class="radio">
       <input
@@ -30,8 +30,8 @@
     <legend>Nombre de questions</legend>
     <input
       type="number"
-      min="1"
-      max="50"
+      [attr.min]="minCount"
+      [attr.max]="maxCount"
       [value]="count()"
       (input)="updateCount($any($event.target).value)"
     />

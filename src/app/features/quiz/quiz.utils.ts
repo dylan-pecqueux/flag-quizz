@@ -1,4 +1,5 @@
 import { Flag } from '../../core/models/flag.model';
+import { MCQ_OPTIONS_COUNT } from './quiz.config';
 
 export function shuffle<T>(xs: readonly T[]): T[] {
   const out = [...xs];
@@ -9,13 +10,22 @@ export function shuffle<T>(xs: readonly T[]): T[] {
   return out;
 }
 
-export function pickDistractors(pool: readonly Flag[], answer: Flag, n = 3): Flag[] {
-  const candidates = pool.filter((f) => f.id !== answer.id);
-  return shuffle(candidates).slice(0, n);
+export function pickN<T>(xs: readonly T[], n: number): T[] {
+  return shuffle(xs).slice(0, Math.max(0, n));
 }
 
-export function buildChoices(pool: readonly Flag[], answer: Flag, n = 4): Flag[] {
-  return shuffle([answer, ...pickDistractors(pool, answer, n - 1)]);
+export function buildChoices(
+  pool: readonly Flag[],
+  answer: Flag,
+  size = MCQ_OPTIONS_COUNT,
+): Flag[] {
+  const distractors = pickN(
+    pool.filter((f) => f.id !== answer.id),
+    size - 1,
+  );
+  const insertAt = Math.floor(Math.random() * (distractors.length + 1));
+  distractors.splice(insertAt, 0, answer);
+  return distractors;
 }
 
 export function normalizeAnswer(s: string): string {
@@ -26,6 +36,6 @@ export function normalizeAnswer(s: string): string {
     .trim();
 }
 
-export function isCorrect(given: string, expected: string): boolean {
+export function isAnswerCorrect(given: string, expected: string): boolean {
   return normalizeAnswer(given) === normalizeAnswer(expected);
 }
