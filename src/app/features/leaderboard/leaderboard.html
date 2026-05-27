@@ -1,0 +1,64 @@
+<section class="leaderboard">
+  <h1>Classement</h1>
+  @if (numberOfQuestions() !== null) {
+    <p class="subtitle">Parties à {{ numberOfQuestions() }} questions</p>
+  }
+
+  @if (canSave()) {
+    <form class="save-form" (submit)="$event.preventDefault(); save()">
+      <label for="userName">
+        Enregistre ton score : <strong>{{ state.score() }}</strong> / {{ state.total() }}
+      </label>
+      <div class="save-row">
+        <input
+          id="userName"
+          name="userName"
+          type="text"
+          maxlength="40"
+          placeholder="Ton nom"
+          [ngModel]="userName()"
+          (ngModelChange)="userName.set($event)"
+          [disabled]="submitting()"
+          required
+        />
+        <button
+          type="submit"
+          class="primary"
+          [disabled]="submitting() || !userName().trim()"
+        >
+          {{ submitting() ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <p>Chargement…</p>
+  } @else if (scores() && scores()!.length === 0) {
+    <p>Aucun score enregistré pour cette catégorie.</p>
+  } @else if (scores()) {
+    @if (playerPosition() !== null) {
+      <p class="position">
+        Tu es <strong>{{ playerPosition() }}<sup>e</sup></strong>
+        sur {{ scores()!.length }}.
+      </p>
+    }
+    <ol class="ranking">
+      @for (entry of scores(); track entry.id; let i = $index) {
+        <li [class.me]="entry.id === meId()">
+          <span class="rank">{{ i + 1 }}</span>
+          <span class="name">{{ entry.userName }}</span>
+          <span class="pts">{{ entry.score }} / {{ entry.numberOfQuestions }}</span>
+        </li>
+      }
+    </ol>
+  }
+
+  <div class="actions">
+    <a routerLink="/home" class="primary">Retour à l'accueil</a>
+  </div>
+</section>

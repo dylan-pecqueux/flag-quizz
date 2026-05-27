@@ -23,5 +23,10 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/gallery/gallery').then((m) => m.GalleryComponent),
   },
+  {
+    path: 'leaderboard',
+    loadComponent: () =>
+      import('./features/leaderboard/leaderboard').then((m) => m.LeaderboardComponent),
+  },
   { path: '**', redirectTo: 'home' },
 ];
