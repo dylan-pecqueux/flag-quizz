@@ -1,0 +1,19 @@
+<section class="gallery">
+  <h1>Galerie</h1>
+
+  @if (loading()) {
+    <p>Chargement…</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <p class="count">{{ flags().length }} drapeaux</p>
+    <ul class="grid">
+      @for (flag of flags(); track flag.id) {
+        <li>
+          <img [src]="flag.flagUrl" [alt]="'Drapeau ' + flag.country" loading="lazy" />
+          <span>{{ flag.country }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>

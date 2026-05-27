@@ -1,0 +1,21 @@
+<section class="results">
+  @if (state.total() === 0) {
+    <p>Aucune partie en cours. <a routerLink="/home">Démarrer une partie</a>.</p>
+  } @else {
+    <h1>Résultats</h1>
+    <p class="score">
+      Score : <strong>{{ state.score() }}</strong> / {{ state.total() }}
+    </p>
+
+    <ul class="recap">
+      @for (answer of state.answers(); track $index) {
+        <li [class.ok]="answer.correct" [class.ko]="!answer.correct">
+          <span class="expected">{{ answer.expected }}</span>
+          <span class="given">— ta réponse : {{ answer.given || '(vide)' }}</span>
+        </li>
+      }
+    </ul>
+
+    <button type="button" class="primary" (click)="replay()">Rejouer</button>
+  }
+</section>

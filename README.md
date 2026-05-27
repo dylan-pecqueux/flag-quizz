@@ -1,59 +1,52 @@
-# FlagQuizz
+# Flag Quizz — Front
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.11.
+Petite app Angular 21 (composants standalone, signals) qui sert un quiz sur les drapeaux. Les drapeaux sont chargés depuis l'API NestJS du dossier voisin `flag-quizz-api/` ; les images proviennent de [flagcdn.com](https://flagcdn.com).
 
-## Development server
+## Prérequis
 
-To start a local development server, run:
+- Node 20+
+- API `flag-quizz-api/` démarrée (par défaut sur `http://localhost:3000`) avec une base PostgreSQL peuplée (`npm run seed:flags` côté API)
+- CORS activé côté API pour `http://localhost:4200`
 
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Démarrer
 
 ```bash
-ng generate component component-name
+npm install
+npm start        # ng serve, http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Autres scripts :
 
 ```bash
-ng generate --help
+npm run build    # build prod
+npm test         # vitest
 ```
 
-## Building
+## Configuration
 
-To build the project run:
+L'URL de l'API se règle via `src/environments/` :
 
-```bash
-ng build
+- `environment.development.ts` → `apiBaseUrl: 'http://localhost:3000'` (utilisé par `ng serve`)
+- `environment.ts` → valeur de prod (à compléter au déploiement)
+
+La substitution est branchée dans `angular.json` via `fileReplacements` sur la config `development`.
+
+## Architecture
+
+```
+src/app/
+├── core/           # modèles + service d'accès API (FlagsApiService)
+├── features/
+│   ├── home/       # choix mode + nombre de questions
+│   ├── quiz/       # page de jeu + composants (FlagCard, McqChoices, TextAnswer)
+│   ├── results/    # score + récap
+│   └── gallery/    # grid de tous les drapeaux
+└── shared/         # composants UI partagés (vide pour l'instant)
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+État du quiz : `QuizStateService` (signals) — `deck`, `currentIndex`, `answers`, `score`, `currentFlag`. Pas de persistance, pas de NgRx.
 
-## Running unit tests
+## Modes de jeu
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **QCM** : 4 choix générés via `pickDistractors()` (drapeaux pris aléatoirement dans le pool, hors bonne réponse).
+- **Saisie libre** : comparaison tolérante via `normalizeAnswer()` (lowercase + suppression des diacritiques).

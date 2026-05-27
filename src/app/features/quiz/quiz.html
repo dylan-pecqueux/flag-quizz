@@ -1,0 +1,25 @@
+<section class="quiz">
+  @if (loading()) {
+    <p>Chargement…</p>
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else if (state.currentFlag(); as flag) {
+    <header class="progress">
+      Question {{ progress().current }} / {{ progress().total }} · Score : {{ state.score() }}
+    </header>
+
+    <app-flag-card [flag]="flag" />
+
+    @if (state.mode() === 'qcm') {
+      <app-mcq-choices [choices]="choices()" [answer]="flag" (answered)="onAnswered($event)" />
+    } @else {
+      <app-text-answer [expected]="flag.country" (answered)="onAnswered($event)" />
+    }
+
+    @if (answered()) {
+      <button type="button" class="next" (click)="next()">
+        {{ state.currentIndex() + 1 >= state.total() ? 'Voir les résultats' : 'Question suivante' }}
+      </button>
+    }
+  }
+</section>

@@ -1,0 +1,21 @@
+<form class="text-answer" (submit)="$event.preventDefault(); submit()">
+  <input
+    type="text"
+    placeholder="Nom du pays"
+    [value]="value()"
+    [disabled]="submitted()"
+    (input)="update($any($event.target).value)"
+    autocomplete="off"
+  />
+  <button type="submit" [disabled]="submitted() || !value().trim()">Valider</button>
+
+  @if (submitted()) {
+    <p class="feedback" [class.ok]="correct()" [class.ko]="!correct()">
+      @if (correct()) {
+        Bonne réponse !
+      } @else {
+        Raté — c'était <strong>{{ expected() }}</strong>.
+      }
+    </p>
+  }
+</form>

@@ -1,0 +1,16 @@
+<ul class="choices">
+  @for (choice of choices(); track choice.id) {
+    <li>
+      <button
+        type="button"
+        [disabled]="!!selected()"
+        [class.selected]="isSelected(choice)"
+        [class.correct]="!!selected() && isCorrect(choice)"
+        [class.incorrect]="isSelected(choice) && !isCorrect(choice)"
+        (click)="pick(choice)"
+      >
+        {{ choice.country }}
+      </button>
+    </li>
+  }
+</ul>

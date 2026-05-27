@@ -1,0 +1,43 @@
+.text-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: center;
+
+  input {
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  button {
+    padding: 0.5rem 1.25rem;
+    font-size: 1rem;
+    background: #1d4ed8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &:disabled {
+      background: #9ca3af;
+      cursor: not-allowed;
+    }
+  }
+
+  .feedback {
+    margin: 0;
+    font-weight: 500;
+
+    &.ok {
+      color: #047857;
+    }
+
+    &.ko {
+      color: #b91c1c;
+    }
+  }
+}

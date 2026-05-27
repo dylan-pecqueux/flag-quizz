@@ -1,0 +1,41 @@
+<section class="home">
+  <h1>Flag Quizz</h1>
+  <p class="subtitle">Reconnaîtras-tu tous les drapeaux ?</p>
+
+  <fieldset class="card">
+    <legend>Mode de jeu</legend>
+    <label class="radio">
+      <input
+        type="radio"
+        name="mode"
+        value="qcm"
+        [checked]="mode() === 'qcm'"
+        (change)="selectMode('qcm')"
+      />
+      QCM (4 choix)
+    </label>
+    <label class="radio">
+      <input
+        type="radio"
+        name="mode"
+        value="input"
+        [checked]="mode() === 'input'"
+        (change)="selectMode('input')"
+      />
+      Saisie libre
+    </label>
+  </fieldset>
+
+  <fieldset class="card">
+    <legend>Nombre de questions</legend>
+    <input
+      type="number"
+      min="1"
+      max="50"
+      [value]="count()"
+      (input)="updateCount($any($event.target).value)"
+    />
+  </fieldset>
+
+  <button type="button" class="primary" (click)="start()">Démarrer</button>
+</section>
