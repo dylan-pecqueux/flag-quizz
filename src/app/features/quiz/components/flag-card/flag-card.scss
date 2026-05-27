@@ -2,13 +2,22 @@
   margin: 0;
   display: flex;
   justify-content: center;
+  position: relative;
+
+  .flag-frame {
+    display: inline-block;
+    padding: 0.75rem;
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
 
   img {
+    display: block;
     max-width: 320px;
     width: 100%;
     height: auto;
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
   }
 }

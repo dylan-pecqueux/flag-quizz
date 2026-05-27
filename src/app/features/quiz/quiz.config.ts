@@ -2,7 +2,7 @@ export const MCQ_OPTIONS_COUNT = 4;
 
 export const DEFAULT_QUESTION_COUNT = 10;
 export const MIN_QUESTION_COUNT = 1;
-export const MAX_QUESTION_COUNT = 50;
+export const MAX_QUESTION_COUNT = 100;
 
 export const QUIZ_MODES = ['qcm', 'input'] as const;
 export type QuizMode = (typeof QUIZ_MODES)[number];

@@ -1,1 +1,99 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --color-bg: #FAFBFC;
+  --color-surface: #FFFFFF;
+  --color-surface-alt: #F2F5F9;
+  --color-surface-tint: #f3ba93;
+  --color-primary: #1D3461;
+  --color-primary-soft: #3A5283;
+  --color-accent: #2E6DB4;
+  --color-accent-hover: #1F4F8B;
+  --color-cyan: #4EAFC9;
+  --color-highlight: #F0C94E;
+  --color-warm: #E8714A;
+  --color-warm-hover: #D45F38;
+  --color-danger: #C0392B;
+  --color-success: #3FA66E;
+  --color-border: #D7DEE8;
+  --color-muted: #7B8AA3;
+
+  --color-success-soft: rgba(63, 166, 110, 0.12);
+  --color-danger-soft: rgba(192, 57, 43, 0.10);
+  --color-cyan-soft: rgba(78, 175, 201, 0.25);
+
+  --shadow-card: 0 4px 16px rgba(29, 52, 97, 0.08);
+  --shadow-hover: 0 8px 24px rgba(29, 52, 97, 0.14);
+
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+
+  --transition-base: 150ms ease;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  font-family: var(--font-sans), sans-serif;
+  font-weight: 400;
+  color: var(--color-primary);
+  background: var(--color-bg);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-primary);
+  line-height: 1.15;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw + 1rem, 3rem);
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.35rem;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-base);
+
+  &:hover {
+    color: var(--color-accent-hover);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
