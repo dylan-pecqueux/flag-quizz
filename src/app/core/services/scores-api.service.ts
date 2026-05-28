@@ -10,8 +10,8 @@ export class ScoresApiService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}/scores`;
 
-  list(numberOfQuestions: number): Observable<Score[]> {
-    const params = new HttpParams().set('numberOfQuestions', numberOfQuestions);
+  list(numberOfQuestions: number, typeOfQuiz: string): Observable<Score[]> {
+    const params = new HttpParams().set('numberOfQuestions', numberOfQuestions).set('typeOfQuiz', typeOfQuiz);
     return this.http.get<Score[]>(this.baseUrl, { params });
   }
 

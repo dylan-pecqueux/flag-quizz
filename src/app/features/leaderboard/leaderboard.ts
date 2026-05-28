@@ -66,29 +66,30 @@ export class LeaderboardComponent {
       if (Number.isInteger(me)) this.meId.set(me);
     }
 
-    this.loadList(numberOfQuestions);
+    this.loadList(numberOfQuestions, this.state.mode());
   }
 
   save(): void {
     const name = this.userName().trim();
     const n = this.numberOfQuestions();
+    const mode = this.state.mode();
     if (!name || this.submitting() || n === null || !this.canSave()) return;
 
     this.submitting.set(true);
     this.errorMessage.set(null);
 
     this.scoresApi
-      .create({ score: this.state.score(), userName: name, numberOfQuestions: n })
+      .create({ score: this.state.score(), userName: name, numberOfQuestions: n, typeOfQuiz: mode })
       .subscribe({
         next: (created) => {
           this.meId.set(created.id);
           this.router.navigate([], {
             relativeTo: this.route,
-            queryParams: { n, me: created.id },
+            queryParams: { n, mode, me: created.id },
             queryParamsHandling: 'merge',
             replaceUrl: true,
           });
-          this.loadList(n);
+          this.loadList(n, mode);
           this.submitting.set(false);
         },
         error: () => {
@@ -98,9 +99,9 @@ export class LeaderboardComponent {
       });
   }
 
-  private loadList(n: number): void {
+  private loadList(n: number, mode: string): void {
     this.loading.set(true);
-    this.scoresApi.list(n).subscribe({
+    this.scoresApi.list(n, mode).subscribe({
       next: (list) => {
         this.scores.set(list);
         this.loading.set(false);

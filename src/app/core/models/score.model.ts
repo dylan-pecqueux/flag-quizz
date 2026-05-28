@@ -3,10 +3,12 @@ export interface Score {
   score: number;
   userName: string;
   numberOfQuestions: number;
+  typeOfQuiz: string;
 }
 
 export interface CreateScorePayload {
   score: number;
   userName: string;
   numberOfQuestions: number;
+  typeOfQuiz: string;
 }
